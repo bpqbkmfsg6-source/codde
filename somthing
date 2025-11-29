@@ -1,7 +1,92 @@
-echo "# codde" >> README.md
-git init
-git add README.md
-git commit -m "first commit"
-git branch -M main
-git remote add origin https://github.com/bpqbkmfsg6-source/codde.git
-git push -u origin main
+root@77402fdfba70:/workspace/codde# nl -ba guess_game.py | sed -n '1,220p'
+     1  import random
+     2  from dataclasses import dataclass
+     3  from typing import Tuple
+     4
+     5
+     6  @dataclass(frozen=True)
+     7  class Difficulty:
+     8      name: str
+     9      number_range: Tuple[int, int]
+    10      attempts: int
+    11
+    12
+    13  def prompt_difficulty() -> Difficulty:
+    14      difficulties = {
+    15          "1": Difficulty("Easy", (1, 20), 8),
+    16          "2": Difficulty("Normal", (1, 50), 10),
+    17          "3": Difficulty("Hard", (1, 100), 12),
+    18      }
+    19
+    20      print("Choose your difficulty:")
+    21      for key, diff in difficulties.items():
+    22          low, high = diff.number_range
+    23          print(f"  {key}) {diff.name} (range {low}-{high}, {diff.attempts} attempts)")
+    24
+    25      while True:
+    26          choice = input("Enter 1, 2, or 3: ").strip()
+    27          if choice in difficulties:
+    28              return difficulties[choice]
+    29          print("Invalid choice. Please enter 1, 2, or 3.")
+    30
+    31
+    32  def prompt_guess(low: int, high: int, attempts_left: int) -> int:
+    33      while True:
+    34          raw_value = input(f"Enter a number between {low} and {high} (attempts left: {attempts_left}): ").strip()
+    35          if not raw_value:
+    36              print("Please type a number before pressing enter.")
+    37              continue
+    38          if not raw_value.lstrip("-+").isdigit():
+    39              print("That doesn't look like a number. Try again.")
+    40              continue
+    41
+    42          guess = int(raw_value)
+    43          if guess < low or guess > high:
+    44              print("Out of range. Stay within the difficulty range.")
+    45              continue
+    46          return guess
+    47
+    48
+    49  def play_round(difficulty: Difficulty) -> bool:
+    50      target = random.randint(*difficulty.number_range)
+    51      low, high = difficulty.number_range
+    52
+    53      print(f"\nI'm thinking of a number between {low} and {high}...")
+    54
+    55      for attempt in range(1, difficulty.attempts + 1):
+    56          guess = prompt_guess(low, high, difficulty.attempts - attempt + 1)
+    57
+    58          if guess == target:
+    59              print(f"You got it! The number was {target}. 🎉")
+    60              return True
+    61          hint = "too high" if guess > target else "too low"
+    62          print(f"{guess} is {hint}. Try again!")
+    63
+    64      print(f"\nYou're out of attempts. The number was {target}. Better luck next time!")
+    65      return False
+    66
+    67
+    68  def prompt_play_again() -> bool:
+    69      while True:
+    70          choice = input("\nPlay again? (y/n): ").strip().lower()
+    71          if choice in {"y", "yes"}:
+    72              return True
+    73          if choice in {"n", "no"}:
+    74              return False
+    75          print("Please answer with 'y' or 'n'.")
+    76
+    77
+    78  def main():
+    79      print("Welcome to the Guessing Game!")
+    80
+    81      while True:
+    82          difficulty = prompt_difficulty()
+    83          play_round(difficulty)
+    84          if not prompt_play_again():
+    85              break
+    86
+    87      print("Thanks for playing! Bye! 👋")
+    88
+    89
+    90  if __name__ == "__main__":
+    91      main()
